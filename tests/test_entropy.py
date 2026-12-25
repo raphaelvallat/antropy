@@ -17,6 +17,7 @@ from antropy import (
     spectral_entropy,
     svd_entropy,
 )
+from antropy.entropy import _app_samp_entropy, _numba_sampen
 from antropy.utils import _embed, _xlogx
 
 SF_TS = 100
@@ -303,6 +304,17 @@ class TestEntropy(unittest.TestCase):
         svd_entropy(RANDOM_TS, order=3, delay=1, normalize=True)
         svd_entropy(RANDOM_TS, order=2, delay=1, normalize=False)
         svd_entropy(RANDOM_TS, order=3, delay=2, normalize=False)
+
+    def test_sample_entropy_tolerance_boundary(self):
+        # Distances equal to the tolerance are matches in both the Numba and
+        # KDTree paths.
+        x = np.random.default_rng(0).integers(0, 10, 500).astype(float)
+        phi = _app_samp_entropy(x, order=2, r=1.0, approximate=False)
+        kdtree_se = -np.log(np.divide(phi[1], phi[0]))
+        self.assertAlmostEqual(_numba_sampen(x, order=2, r=1.0), kdtree_se)
+        # Hand-computed check: [0, 1, 0, 1, 0] with tolerance=1 matches every pair.
+        tiny = np.array([0.0, 1.0, 0.0, 1.0, 0.0])
+        self.assertAlmostEqual(sample_entropy(tiny, order=2, tolerance=1.0), 0.0)
 
     def test_sample_entropy(self):
         se = sample_entropy(RANDOM_TS, order=2)

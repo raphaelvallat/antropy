@@ -603,22 +603,22 @@ def _numba_sampen(sequence, order, r):
     denominator = 0
 
     for offset in range(1, size - order):
-        n_numerator = int(abs(sequence[order] - sequence[order + offset]) >= r)
+        n_numerator = int(abs(sequence[order] - sequence[order + offset]) > r)
         n_denominator = 0
 
         for idx in range(order):
-            n_numerator += abs(sequence[idx] - sequence[idx + offset]) >= r
-            n_denominator += abs(sequence[idx] - sequence[idx + offset]) >= r
+            n_numerator += abs(sequence[idx] - sequence[idx + offset]) > r
+            n_denominator += abs(sequence[idx] - sequence[idx + offset]) > r
 
         if n_numerator == 0:
             numerator += 1
         if n_denominator == 0:
             denominator += 1
 
-        prev_in_diff = int(abs(sequence[order] - sequence[offset + order]) >= r)
+        prev_in_diff = int(abs(sequence[order] - sequence[offset + order]) > r)
         for idx in range(1, size - offset - order):
-            out_diff = int(abs(sequence[idx - 1] - sequence[idx + offset - 1]) >= r)
-            in_diff = int(abs(sequence[idx + order] - sequence[idx + offset + order]) >= r)
+            out_diff = int(abs(sequence[idx - 1] - sequence[idx + offset - 1]) > r)
+            in_diff = int(abs(sequence[idx + order] - sequence[idx + offset + order]) > r)
             n_numerator += in_diff - out_diff
             n_denominator += prev_in_diff - out_diff
             prev_in_diff = in_diff
@@ -778,8 +778,8 @@ def sample_entropy(x, order=2, tolerance=None, metric="chebyshev"):
     :math:`C(m + 1, r)` is the number of embedded vectors of length
     :math:`m + 1` having a
     `Chebyshev distance <https://en.wikipedia.org/wiki/Chebyshev_distance>`_
-    less than :math:`r` and :math:`C(m, r)` is the number of embedded
-    vectors of length :math:`m` having a Chebyshev distance less than
+    less than or equal to :math:`r` and :math:`C(m, r)` is the number of embedded
+    vectors of length :math:`m` having a Chebyshev distance less than or equal to
     :math:`r`.
 
     Note that if ``metric == 'chebyshev'`` and ``len(x) < 5000`` points,
